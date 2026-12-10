@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="An interactive Ontario geology portfolio map, beginning with OGS bedrock geology near Sudbury." />
+  <title>Ontario Geology Explorer — Sudbury stage</title>
+  <link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet" />
+  <link href="styles.css" rel="stylesheet" />
+</head>
+<body>
+  <header class="topbar">
+    <div><p class="eyebrow">FIELD NOTES · ONTARIO</p><h1>Geology Explorer</h1></div>
+    <p class="stage">STAGE 01 <span>·</span> BEDROCK</p>
+  </header>
+  <main class="layout">
+    <aside class="panel">
+      <section class="intro">
+        <p class="eyebrow">SUDBURY REGION</p>
+        <h2>Read the rocks beneath the landscape.</h2>
+        <p>Explore a regional slice of Ontario Geological Survey bedrock geology. Choose a rock type, then select a map unit to inspect its source attributes.</p>
+      </section>
+      <section class="controls" aria-label="Map filters">
+        <label for="rock-filter">Rock type</label>
+        <select id="rock-filter"><option value="all">All rock types</option></select>
+        <label for="age-filter">Geological age</label>
+        <select id="age-filter"><option value="all">All ages</option></select>
+        <label for="unit-filter">Map unit</label>
+        <select id="unit-filter"><option value="all">All units</option></select>
+        <button id="reset-filters" type="button">Reset filters</button>
+      </section>
+      <section class="legend-section">
+        <div class="section-title"><h3>Visible units</h3><span id="unit-count">Loading…</span></div>
+        <div id="legend" class="legend" aria-live="polite"></div>
+      </section>
+      <section id="details" class="details" aria-live="polite">
+        <p class="eyebrow">MAP INSPECTOR</p>
+        <h3>Select a polygon</h3>
+        <p>Click a mapped area to see its OGS attributes and a short explanation of the map classification.</p>
+      </section>
+      <footer><p>Source: Ontario Geological Survey (2011), MRD126-REV1. Scale and compilation limits apply. <a href="https://www.geologyontario.mines.gov.on.ca/persistent-linking?publication=MRD126-REV1" target="_blank" rel="noreferrer">Publication details ↗</a></p></footer>
+    </aside>
+    <section class="map-wrap" aria-label="Interactive bedrock map">
+      <div id="map"></div>
+      <div class="map-note"><span class="dot"></span> OGS bedrock compilation · Sudbury view</div>
+    </section>
+  </main>
+  <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
