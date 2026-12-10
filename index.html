@@ -1,125 +1,66 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ontario Geology Explorer — Sudbury</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/esri-leaflet@3.0.19/dist/esri-leaflet.js"></script>
+  <script src="https://unpkg.com/esri-leaflet-raster@3.0.1/dist/esri-leaflet-raster.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
   <style>
-    * { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; font-family: Arial, sans-serif; color: #1c2b24; }
-    header { height: 76px; padding: 12px 22px; background: #17251f; color: #f6f4eb; display: grid; grid-template-columns: minmax(190px, 1fr) minmax(320px, 2fr) minmax(190px, 1fr); gap: 18px; align-items: center; }
-    header p { margin: 0 0 4px; color: #a8b7a7; font: 11px monospace; letter-spacing: .14em; }
-    h1 { margin: 0; font-size: 21px; }
-    header .instruction { margin: 0; justify-self: center; text-align: center; color: #f6f4eb; font: 600 14px Arial, sans-serif; letter-spacing: 0; }
-    .stage { color: #d4dece; font: 11px monospace; letter-spacing: .1em; }
-    .stage { justify-self: end; }
-    main { height: calc(100% - 76px); display: grid; grid-template-columns: 310px 1fr; }
-    aside { min-height: 0; overflow: auto; padding: 23px 20px; background: #fbfbf7; border-right: 1px solid #d9ddd4; display: flex; flex-direction: column; }
-    aside h2 { margin: 0 0 10px; font-size: 22px; line-height: 1.2; }
-    aside p { color: #5c6861; font-size: 13px; line-height: 1.5; }
-    .layer-panel { margin-top: 22px; padding-top: 17px; border-top: 1px solid #d9ddd4; }
-    .layer-title { margin: 0 0 11px; color: #65716b; font: 500 10px monospace; letter-spacing: .12em; }
-    .layer-option { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 8px 10px; margin: 7px 0; border: 1px solid #d9ddd4; border-radius: 4px; background: #fff; color: #27382f; font-size: 13px; cursor: pointer; }
-    .layer-option input { width: 16px; height: 16px; margin: 0; accent-color: #456e52; }
-    #status { font: 11px monospace; color: #526157; }
-    .source-notes { margin-top: auto; padding-top: 16px; border-top: 1px solid #d9ddd4; }
-    .source-notes h3 { margin: 0 0 7px; color: #415347; font: 700 12px Arial, sans-serif; }
-    .source-notes p { margin: 0 0 8px; font-size: 11px; line-height: 1.45; }
-    #map { min-width: 0; height: 100%; background: #e9ece5; }
-    @media (max-width: 760px) { header { height: auto; min-height: 76px; grid-template-columns: 1fr auto; gap: 8px; padding: 11px 15px; } header .instruction { grid-column: 1 / -1; grid-row: 2; justify-self: start; text-align: left; font-size: 12px; } .stage { grid-column: 2; grid-row: 1; font-size: 9px; } main { height: auto; min-height: calc(100% - 76px); grid-template-columns: 1fr; grid-template-rows: auto minmax(50vh, 1fr); } aside { padding: 17px; } .source-notes { margin-top: 20px; } #map { min-height: 50vh; } }
+    *{box-sizing:border-box}html,body{height:100%;margin:0;font-family:Arial,sans-serif;color:#1c2b24}header{height:76px;padding:12px 22px;background:#17251f;color:#f6f4eb;display:grid;grid-template-columns:minmax(190px,1fr) minmax(320px,2fr) minmax(190px,1fr);gap:18px;align-items:center}header p{margin:0 0 4px;color:#a8b7a7;font:11px monospace;letter-spacing:.14em}h1{margin:0;font-size:21px}header .instruction{margin:0;justify-self:center;text-align:center;color:#f6f4eb;font:600 14px Arial,sans-serif;letter-spacing:0}.stage{justify-self:end;color:#d4dece;font:11px monospace;letter-spacing:.1em}main{height:calc(100% - 76px);display:grid;grid-template-columns:330px 1fr}aside{min-height:0;overflow:auto;padding:20px;background:#fbfbf7;border-right:1px solid #d9ddd4;display:flex;flex-direction:column}aside h2{margin:0 0 8px;font-size:21px;line-height:1.2}aside p{color:#5c6861;font-size:12px;line-height:1.45}.section{margin-top:13px;padding-top:12px;border-top:1px solid #d9ddd4}.layer-title{margin:0 0 8px;color:#65716b;font:500 10px monospace;letter-spacing:.12em}.layer-option{display:flex;align-items:center;gap:9px;min-height:34px;padding:6px 8px;margin:5px 0;border:1px solid #d9ddd4;border-radius:4px;background:#fff;color:#27382f;font-size:12px;cursor:pointer}.layer-option input{width:15px;height:15px;margin:0;accent-color:#456e52}button{border:1px solid #44674e;border-radius:4px;background:#44674e;color:white;padding:8px 10px;font-weight:600;cursor:pointer}button.secondary{background:#fff;color:#31543d}.small{font-size:11px}#status{font:10px monospace;color:#526157}#map{min-width:0;height:100%;background:#e9ece5}.source-notes{margin-top:auto;padding-top:12px;border-top:1px solid #d9ddd4}.source-notes h3{margin:0 0 5px;color:#415347;font-size:12px}.source-notes p{margin:0 0 6px;font-size:10px;line-height:1.4}.notice{background:#edf1e9;border-left:3px solid #78936e;padding:8px;margin:7px 0;font-size:11px;line-height:1.4;color:#3d4b41}.controls{display:flex;gap:7px;flex-wrap:wrap}.profile{display:none;margin-top:8px;background:#fff;border:1px solid #d9ddd4;border-radius:4px;padding:8px}.profile canvas{width:100%;height:100px}.profile p{margin:4px 0;font-size:11px}.legend{font-size:10px;color:#5c6861}a{color:#345e48}@media(max-width:760px){header{height:auto;min-height:76px;grid-template-columns:1fr auto;gap:8px;padding:11px 15px}header .instruction{grid-column:1/-1;grid-row:2;justify-self:start;text-align:left;font-size:12px}.stage{grid-column:2;grid-row:1;font-size:9px}main{height:auto;min-height:calc(100% - 76px);grid-template-columns:1fr;grid-template-rows:auto minmax(55vh,1fr)}aside{padding:15px}.source-notes{margin-top:18px}#map{min-height:55vh}}
   </style>
 </head>
 <body>
-  <header>
-    <div><p>FIELD NOTES · ONTARIO</p><h1>Geology Explorer</h1></div>
-    <p class="instruction">Click a coloured unit for its mapped attributes and more information</p>
-    <div class="stage">STAGE 01 · ONTARIO BEDROCK</div>
-  </header>
-  <main>
-    <aside>
-      <h2>Ontario Geology</h2>
-      <p>This map displays real bedrock geology from Ontario’s GeologyOntario map service. Use the layer options below to show or hide map layers.</p>
-      <section class="layer-panel" aria-label="Map layers">
-        <h3 class="layer-title">MAP LAYERS</h3>
-        <label class="layer-option"><input id="streets-toggle" type="checkbox" checked> OpenStreetMap basemap</label>
-        <label class="layer-option"><input id="bedrock-toggle" type="checkbox" checked> Bedrock geology</label>
-      </section>
-      <p id="status">Loading map layers…</p>
-      <footer class="source-notes">
-        <h3>Scale note</h3>
-        <p>MRD126-REV1 is a regional 1:250,000-scale compilation. Mapped contacts are not intended for property-scale decisions.</p>
-        <p>Bedrock source: Ontario Geological Survey / Land Information Ontario, GeologyOntario MapServer layer 57. Basemap: © OpenStreetMap contributors.</p>
-      </footer>
-    </aside>
-    <div id="map" aria-label="Interactive Sudbury bedrock map"></div>
-  </main>
-  <script>
-    const serviceUrl = "https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/GeologyOntario/GeologyOntario_Map/MapServer";
-    const statusText = document.getElementById("status");
-    const map = L.map("map").setView([46.49, -80.99], 7);
-    const streets = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution: "© OpenStreetMap contributors"
-    }).addTo(map);
-    const bedrock = L.esri.dynamicMapLayer({
-      url: serviceUrl,
-      layers: [57],
-      opacity: 0.78,
-      attribution: "Ontario Geological Survey / Land Information Ontario"
-    }).addTo(map);
-    document.getElementById("streets-toggle").addEventListener("change", event => {
-      if (event.target.checked) streets.addTo(map);
-      else map.removeLayer(streets);
-    });
-    document.getElementById("bedrock-toggle").addEventListener("change", event => {
-      if (event.target.checked) bedrock.addTo(map);
-      else map.removeLayer(bedrock);
-    });
-
-    bedrock.on("loading", () => statusText.textContent = "Loading Ontario bedrock layer…");
-    bedrock.on("load", () => statusText.textContent = "");
-    bedrock.on("error", () => statusText.textContent = "The basemap loaded, but the Ontario geology service did not respond.");
-
-    map.on("click", event => {
-      L.esri.identifyFeatures({ url: serviceUrl })
-        .on(map)
-        .at(event.latlng)
-        .layers("all:57")
-        .tolerance(5)
-        .run((error, result) => {
-          if (error) {
-            statusText.textContent = "Map is visible; feature details could not be retrieved.";
-            return;
-          }
-          const feature = result.features && result.features[0];
-          if (!feature) return;
-          const p = feature.properties;
-          const rows = [
-            ["Unit", p.UNITNAME_P],
-            ["Rock type", p.ROCKTYPE_P],
-            ["Age", p.ERA_P || p.PERIOD_P],
-            ["Stratigraphy", p.STRAT_P]
-          ].filter(row => row[1]);
-          const box = document.createElement("div");
-          const title = document.createElement("strong");
-          title.textContent = p.UNITNAME_P || "Mapped bedrock unit";
-          box.append(title);
-          rows.forEach(([label, value]) => {
-            const line = document.createElement("p");
-            line.style.margin = "6px 0 0";
-            line.textContent = `${label}: ${value}`;
-            box.append(line);
-          });
-          const note = document.createElement("p");
-          note.style.margin = "8px 0 0";
-          note.textContent = "Regional mapped unit; not a site-scale observation.";
-          box.append(note);
-          L.popup().setLatLng(event.latlng).setContent(box).openOn(map);
-        });
-    });
-  </script>
-</body>
-</html>
+<header><div><p>FIELD NOTES · ONTARIO</p><h1>Geology Explorer</h1></div><p class="instruction">Click a coloured unit for its mapped attributes and more information</p><div class="stage">STAGE 02 · BEDROCK + SURFICIAL</div></header>
+<main><aside>
+  <h2>Read the landscape</h2><p>Compare mapped bedrock with the younger deposits that cover it. Try the traverse tool to sample mapped units and terrain along a line.</p>
+  <div class="section"><h3 class="layer-title">MAP LAYERS</h3>
+    <label class="layer-option"><input id="streets-toggle" type="checkbox" checked> OpenStreetMap basemap</label>
+    <label class="layer-option"><input id="bedrock-toggle" type="checkbox" checked> Bedrock geology · MRD126-REV1</label>
+    <label class="layer-option"><input id="surficial-toggle" type="checkbox"> Surficial geology · MRD128-REV</label>
+    <label class="layer-option"><input id="elevation-toggle" type="checkbox"> Ontario elevation service</label>
+    <div class="notice"><b>Coverage:</b> MRD128-REV covers southern Ontario and does not include Sudbury. Use the button below to view its coverage area. Blank areas outside its extent are not “no surficial geology.”</div>
+    <button class="secondary small" id="south-button">View MRD128 southern Ontario coverage</button>
+    <p class="legend">Surficial polygon colours are visual categories; the service’s mapped UNIT code and description are shown on click.</p>
+  </div>
+  <div class="section"><h3 class="layer-title">DRAW A GEOLOGY + TERRAIN TRAVERSE</h3><div class="controls"><button id="draw-button">Draw line</button><button class="secondary" id="clear-button">Clear</button></div><p class="small">Draw a short line, then double-click to finish. The profile samples elevation and mapped bedrock at up to 20 points. MRD128 does not cover this Sudbury view.</p><div id="status">Loading map layers…</div><div class="profile" id="profile"><canvas id="chart" width="420" height="120"></canvas><p id="profile-summary"></p><div id="unit-list" class="legend"></div></div></div>
+  <footer class="source-notes"><h3>Sources &amp; limits</h3>
+    <p><b>Bedrock:</b> Ontario Geological Survey / Land Information Ontario, GeologyOntario MapServer layer 57; regional 1:250,000 compilation. Contacts are not intended for property-scale decisions.</p>
+    <p><b>Surficial:</b> OGS, Surficial Geology of Southern Ontario (MRD128-REV), ArcGIS feature service; polygon layer 3. Coverage is southern Ontario only.</p>
+    <p><b>Elevation:</b> Ontario GeoHub Provincial Digital Elevation Model service. Elevation availability/resolution varies by location and source data.</p>
+    <p><b>Basemap:</b> © OpenStreetMap contributors. Mapped units are interpretations; a traverse is a sampled map view, not a measured subsurface section.</p>
+    <p><a href="https://www.geologyontario.mines.gov.on.ca/persistent-linking?publication=MRD128-REV" target="_blank" rel="noopener">MRD128-REV publication</a> · <a href="https://ontariogeohub-lio.opendata.arcgis.com/datasets/mnrf::provincial-digital-elevation-model-pdem" target="_blank" rel="noopener">Ontario PDEM metadata</a></p>
+  </footer>
+</aside><div id="map" aria-label="Interactive Ontario geology map"></div></main>
+<script>
+const bedrockUrl="https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/GeologyOntario/GeologyOntario_Map/MapServer";
+const surficialUrl="https://services2.arcgis.com/zVN3OC2fz0Sgv7ip/ArcGIS/rest/services/SurficialGeologyMRD128REV/FeatureServer";
+const demUrl="https://ws.geoservices.lrc.gov.on.ca/arcgis5/rest/services/Elevation/Ontario_Provincial_DEM/ImageServer";
+const statusText=document.getElementById("status");
+const map=L.map("map").setView([46.49,-80.99],7);
+const streets=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
+const bedrock=L.esri.dynamicMapLayer({url:bedrockUrl,layers:[57],opacity:.78,attribution:"Ontario Geological Survey / Land Information Ontario"}).addTo(map);
+const surficial=L.esri.featureLayer({url:surficialUrl+"/3",fields:["UNIT"],simplifyFactor:0.5,precision:5,style:f=>({color:"#273b32",weight:.45,fillColor:palette(String(f.properties.UNIT||"")),fillOpacity:.58}),onEachFeature:(f,l)=>{const unit=f.properties.UNIT||"Mapped surficial unit";l.bindPopup(`<b>${esc(unit)}</b><br>Surficial geology unit, MRD128-REV<br><span style="color:#59645e">Use the publication legend to interpret the map-unit code.</span>`);}});
+const elevation=L.esri.imageMapLayer({url:demUrl,opacity:.46,attribution:"Ontario GeoHub · Provincial Digital Elevation Model"});
+function palette(s){const colors=["#4477AA","#EE6677","#228833","#CCBB44","#66CCEE","#AA3377","#BBBBBB","#332288","#44AA99","#DDCC77","#882255","#117733"];let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return colors[h%colors.length]}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
+document.getElementById("streets-toggle").onchange=e=>e.target.checked?streets.addTo(map):map.removeLayer(streets);
+document.getElementById("bedrock-toggle").onchange=e=>e.target.checked?bedrock.addTo(map):map.removeLayer(bedrock);
+document.getElementById("surficial-toggle").onchange=e=>{if(e.target.checked){surficial.addTo(map);statusText.textContent="Loading MRD128-REV southern Ontario polygons…"}else map.removeLayer(surficial)};
+document.getElementById("elevation-toggle").onchange=e=>e.target.checked?elevation.addTo(map):map.removeLayer(elevation);
+document.getElementById("south-button").onclick=()=>map.fitBounds([[41.68,-83.13],[46.22,-74.34]]);
+bedrock.on("loading",()=>statusText.textContent="Loading Ontario bedrock layer…");bedrock.on("load",()=>statusText.textContent="Bedrock layer loaded. Click a coloured area for its mapped attributes.");bedrock.on("error",()=>statusText.textContent="The basemap loaded, but the bedrock service did not respond.");surficial.on("load",()=>statusText.textContent="MRD128-REV polygons loaded where the layer covers the current view.");surficial.on("error",()=>statusText.textContent="The surficial service did not respond; other map layers remain available.");
+map.on("click",event=>{if(drawing)return;L.esri.identifyFeatures({url:bedrockUrl}).on(map).at(event.latlng).layers("all:57").tolerance(5).run((error,result)=>{if(error){statusText.textContent="Map is visible; bedrock feature details could not be retrieved.";return}const f=result.features&&result.features[0];if(!f)return;const p=f.properties;const rows=[["Rock type",p.ROCKTYPE_P],["Age",p.ERA_P||p.PERIOD_P],["Stratigraphy",p.STRAT_P],["Source", "OGS / Land Information Ontario, layer 57"]].filter(x=>x[1]);const box=document.createElement("div");const title=document.createElement("strong");title.textContent=p.UNITNAME_P||"Mapped bedrock unit";box.append(title);rows.forEach(([k,v])=>{const q=document.createElement("p");q.style.margin="6px 0 0";q.textContent=`${k}: ${v}`;box.append(q)});const note=document.createElement("p");note.style.margin="8px 0 0";note.textContent="Regional mapped unit; not a site-scale observation.";box.append(note);L.popup().setLatLng(event.latlng).setContent(box).openOn(map)})});
+let drawing=false,vertices=[],guide=null,traverse=null;const drawButton=document.getElementById("draw-button");drawButton.onclick=()=>{drawing=!drawing;vertices=[];if(guide)map.removeLayer(guide);drawButton.textContent=drawing?"Finish line":"Draw line";statusText.textContent=drawing?"Click points on the map; double-click or press Finish line to sample.":"Bedrock layer ready."};
+map.on("click",e=>{if(!drawing)return;vertices.push(e.latlng);if(guide)map.removeLayer(guide);guide=L.polyline(vertices,{color:"#17251f",weight:3,dashArray:"6 5"}).addTo(map)});
+map.on("dblclick",e=>{if(drawing){L.DomEvent.stop(e);finishTraverse()}});document.getElementById("clear-button").onclick=()=>{drawing=false;vertices=[];if(guide)map.removeLayer(guide);if(traverse)map.removeLayer(traverse);document.getElementById("profile").style.display="none";drawButton.textContent="Draw line";statusText.textContent="Traverse cleared."};drawButton.addEventListener("dblclick",e=>e.stopPropagation());
+function finishTraverse(){drawing=false;drawButton.textContent="Draw line";if(vertices.length<2){statusText.textContent="Add at least two points to create a traverse.";return}if(guide)map.removeLayer(guide);traverse=L.polyline(vertices,{color:"#d94832",weight:4}).addTo(map);const samples=sampleLine(vertices,20);statusText.textContent="Sampling elevation and bedrock services along the line…";Promise.all(samples.map(async(s,i)=>({i,d:s.d,latlng:s.p,elev:await elevationAt(s.p),rock:await bedrockAt(s.p)}))).then(rows=>{drawProfile(rows);statusText.textContent="Traverse sampled. Service values can be missing where source coverage is unavailable."}).catch(()=>statusText.textContent="Traverse drawn, but one or more services could not be sampled.")}
+function sampleLine(points,max){const lengths=[];let total=0;for(let i=1;i<points.length;i++){const d=map.distance(points[i-1],points[i]);lengths.push(d);total+=d}const n=Math.min(max,Math.max(2,Math.ceil(total/2500)+1)),out=[];for(let j=0;j<n;j++){const target=total*j/(n-1);let acc=0,p=points[0];for(let i=0;i<lengths.length;i++){if(target<=acc+lengths[i]||i===lengths.length-1){p=map.layerPointToLatLng(map.latLngToLayerPoint(points[i-1]).add(map.latLngToLayerPoint(points[i]).subtract(map.latLngToLayerPoint(points[i-1])).multiply((target-acc)/lengths[i])));break}acc+=lengths[i]}out.push({d:target/1000,p})}return out}
+async function elevationAt(p){const g=JSON.stringify({x:p.lng,y:p.lat,spatialReference:{wkid:4326}});const u=demUrl+"/identify?geometry="+encodeURIComponent(g)+"&geometryType=esriGeometryPoint&returnGeometry=false&f=json";try{const r=await fetch(u);const j=await r.json();const v=j.value??j.properties?.Band_1??j.catalogItems?.features?.[0]?.properties?.Value;return Number.isFinite(Number(v))?Number(v):null}catch{return null}}
+async function bedrockAt(p){try{const q=new URLSearchParams({f:"json",geometry:JSON.stringify({x:p.lng,y:p.lat,spatialReference:{wkid:4326}}),geometryType:"esriGeometryPoint",sr:"4326",layers:"all:57",tolerance:"3",mapExtent:"-84,40,-74,48",imageDisplay:"1000,700,96",returnGeometry:"false"});const r=await fetch(bedrockUrl+"/identify?"+q);const j=await r.json();return j.results?.[0]?.attributes||null}catch{return null}}
+function drawProfile(rows){const box=document.getElementById("profile");box.style.display="block";const canvas=document.getElementById("chart"),ctx=canvas.getContext("2d"),valid=rows.filter(r=>r.elev!==null);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#536158";ctx.font="11px Arial";if(valid.length<2){ctx.fillText("Elevation values unavailable from the service for this line.",8,50);document.getElementById("profile-summary").textContent="Line length: "+rows.at(-1).d.toFixed(1)+" km. Bedrock samples are listed below."}else{const vals=valid.map(r=>r.elev),lo=Math.min(...vals),hi=Math.max(...vals),span=hi-lo||1;ctx.strokeStyle="#477a55";ctx.lineWidth=2;ctx.beginPath();valid.forEach((r,i)=>{const x=12+(canvas.width-24)*i/(valid.length-1),y=canvas.height-18-(canvas.height-35)*(r.elev-lo)/span;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.fillStyle="#536158";ctx.fillText(`${Math.round(lo)}–${Math.round(hi)} m`,8,13);document.getElementById("profile-summary").textContent=`Approx. elevation profile · ${rows.at(-1).d.toFixed(1)} km line · ${valid.length}/${rows.length} samples returned.`}const seen=[];rows.forEach(r=>{const name=r.rock?.UNITNAME_P||r.rock?.ROCKTYPE_P;if(name&&!seen.includes(name))seen.push(name)});document.getElementById("unit-list").textContent="Mapped bedrock samples: "+(seen.length?seen.join(" → "):"no feature returned at sample points");}
+</script>
+</body></html>
