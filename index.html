@@ -1,51 +1,98 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="An interactive Ontario geology portfolio map, beginning with OGS bedrock geology near Sudbury." />
-  <title>Ontario Geology Explorer — Sudbury stage</title>
-  <link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet" />
-  <link href="styles.css" rel="stylesheet" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ontario Geology Explorer — Sudbury</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/esri-leaflet@3.0.19/dist/esri-leaflet.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; font-family: Arial, sans-serif; color: #1c2b24; }
+    header { height: 76px; padding: 13px 22px; background: #17251f; color: #f6f4eb; display: flex; align-items: center; justify-content: space-between; }
+    header p { margin: 0 0 4px; color: #a8b7a7; font: 11px monospace; letter-spacing: .14em; }
+    h1 { margin: 0; font-size: 21px; }
+    .stage { color: #d4dece; font: 11px monospace; letter-spacing: .1em; }
+    main { height: calc(100% - 76px); display: grid; grid-template-columns: 310px 1fr; }
+    aside { padding: 23px 20px; background: #fbfbf7; border-right: 1px solid #d9ddd4; }
+    aside h2 { margin: 0 0 10px; font-size: 22px; line-height: 1.2; }
+    aside p { color: #5c6861; font-size: 13px; line-height: 1.5; }
+    .tag { margin-top: 20px; padding: 10px; background: #edf1e9; border-left: 3px solid #78985e; color: #415347; font-size: 12px; line-height: 1.45; }
+    #status { font: 11px monospace; color: #526157; }
+    #map { min-width: 0; height: 100%; background: #e9ece5; }
+    @media (max-width: 680px) { main { grid-template-columns: 1fr; grid-template-rows: auto minmax(50vh, 1fr); height: auto; min-height: calc(100% - 76px); } aside { padding: 17px; } #map { min-height: 50vh; } .stage { display: none; } }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div><p class="eyebrow">FIELD NOTES · ONTARIO</p><h1>Geology Explorer</h1></div>
-    <p class="stage">STAGE 01 <span>·</span> BEDROCK</p>
-  </header>
-  <main class="layout">
-    <aside class="panel">
-      <section class="intro">
-        <p class="eyebrow">SUDBURY REGION</p>
-        <h2>Read the rocks beneath the landscape.</h2>
-        <p>Explore a regional slice of Ontario Geological Survey bedrock geology. Choose a rock type, then select a map unit to inspect its source attributes.</p>
-      </section>
-      <section class="controls" aria-label="Map filters">
-        <label for="rock-filter">Rock type</label>
-        <select id="rock-filter"><option value="all">All rock types</option></select>
-        <label for="age-filter">Geological age</label>
-        <select id="age-filter"><option value="all">All ages</option></select>
-        <label for="unit-filter">Map unit</label>
-        <select id="unit-filter"><option value="all">All units</option></select>
-        <button id="reset-filters" type="button">Reset filters</button>
-      </section>
-      <section class="legend-section">
-        <div class="section-title"><h3>Visible units</h3><span id="unit-count">Loading…</span></div>
-        <div id="legend" class="legend" aria-live="polite"></div>
-      </section>
-      <section id="details" class="details" aria-live="polite">
-        <p class="eyebrow">MAP INSPECTOR</p>
-        <h3>Select a polygon</h3>
-        <p>Click a mapped area to see its OGS attributes and a short explanation of the map classification.</p>
-      </section>
-      <footer><p>Source: Ontario Geological Survey (2011), MRD126-REV1. Scale and compilation limits apply. <a href="https://www.geologyontario.mines.gov.on.ca/persistent-linking?publication=MRD126-REV1" target="_blank" rel="noreferrer">Publication details ↗</a></p></footer>
+  <header><div><p>FIELD NOTES · ONTARIO</p><h1>Geology Explorer</h1></div><div class="stage">STAGE 01 · SUDBURY BEDROCK</div></header>
+  <main>
+    <aside>
+      <h2>Bedrock around Sudbury</h2>
+      <p>This first map draws real bedrock geology from Ontario’s GeologyOntario map service. Use the layer control to show or hide geology. Click a coloured unit for its mapped attributes.</p>
+      <p id="status">Loading map layers…</p>
+      <div class="tag"><strong>Scale note</strong><br>MRD126-REV1 is a regional 1:250,000-scale compilation. Mapped contacts are not intended for property-scale decisions.</div>
+      <p><small>Bedrock source: Ontario Geological Survey / Land Information Ontario, GeologyOntario MapServer layer 57. Basemap: © OpenStreetMap contributors.</small></p>
     </aside>
-    <section class="map-wrap" aria-label="Interactive bedrock map">
-      <div id="map"></div>
-      <div class="map-note"><span class="dot"></span> OGS bedrock compilation · Sudbury view</div>
-    </section>
+    <div id="map" aria-label="Interactive Sudbury bedrock map"></div>
   </main>
-  <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
-  <script src="app.js"></script>
+  <script>
+    const serviceUrl = "https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/GeologyOntario/GeologyOntario_Map/MapServer";
+    const statusText = document.getElementById("status");
+    const map = L.map("map").setView([46.49, -80.99], 7);
+    const streets = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "© OpenStreetMap contributors"
+    }).addTo(map);
+    const bedrock = L.esri.dynamicMapLayer({
+      url: serviceUrl,
+      layers: [57],
+      opacity: 0.78,
+      attribution: "Ontario Geological Survey / Land Information Ontario"
+    }).addTo(map);
+    L.control.layers({ "OpenStreetMap": streets }, { "Ontario bedrock geology": bedrock }).addTo(map);
+
+    bedrock.on("loading", () => statusText.textContent = "Loading Ontario bedrock layer…");
+    bedrock.on("load", () => statusText.textContent = "Bedrock layer loaded. Click a coloured area for its attributes.");
+    bedrock.on("error", () => statusText.textContent = "The basemap loaded, but the Ontario geology service did not respond.");
+
+    map.on("click", event => {
+      L.esri.identifyFeatures({ url: serviceUrl })
+        .on(map)
+        .at(event.latlng)
+        .layers("all:57")
+        .tolerance(5)
+        .run((error, result) => {
+          if (error) {
+            statusText.textContent = "Map is visible; feature details could not be retrieved.";
+            return;
+          }
+          const feature = result.features && result.features[0];
+          if (!feature) return;
+          const p = feature.properties;
+          const rows = [
+            ["Unit", p.UNITNAME_P],
+            ["Rock type", p.ROCKTYPE_P],
+            ["Age", p.ERA_P || p.PERIOD_P],
+            ["Stratigraphy", p.STRAT_P]
+          ].filter(row => row[1]);
+          const box = document.createElement("div");
+          const title = document.createElement("strong");
+          title.textContent = p.UNITNAME_P || "Mapped bedrock unit";
+          box.append(title);
+          rows.forEach(([label, value]) => {
+            const line = document.createElement("p");
+            line.style.margin = "6px 0 0";
+            line.textContent = `${label}: ${value}`;
+            box.append(line);
+          });
+          const note = document.createElement("p");
+          note.style.margin = "8px 0 0";
+          note.textContent = "Regional mapped unit; not a site-scale observation.";
+          box.append(note);
+          L.popup().setLatLng(event.latlng).setContent(box).openOn(map);
+        });
+    });
+  </script>
 </body>
 </html>
