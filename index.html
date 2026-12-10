@@ -10,29 +10,49 @@
   <style>
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; font-family: Arial, sans-serif; color: #1c2b24; }
-    header { height: 76px; padding: 13px 22px; background: #17251f; color: #f6f4eb; display: flex; align-items: center; justify-content: space-between; }
+    header { height: 76px; padding: 12px 22px; background: #17251f; color: #f6f4eb; display: grid; grid-template-columns: minmax(190px, 1fr) minmax(320px, 2fr) minmax(190px, 1fr); gap: 18px; align-items: center; }
     header p { margin: 0 0 4px; color: #a8b7a7; font: 11px monospace; letter-spacing: .14em; }
     h1 { margin: 0; font-size: 21px; }
+    header .instruction { margin: 0; justify-self: center; text-align: center; color: #f6f4eb; font: 600 14px Arial, sans-serif; letter-spacing: 0; }
     .stage { color: #d4dece; font: 11px monospace; letter-spacing: .1em; }
+    .stage { justify-self: end; }
     main { height: calc(100% - 76px); display: grid; grid-template-columns: 310px 1fr; }
-    aside { padding: 23px 20px; background: #fbfbf7; border-right: 1px solid #d9ddd4; }
+    aside { min-height: 0; overflow: auto; padding: 23px 20px; background: #fbfbf7; border-right: 1px solid #d9ddd4; display: flex; flex-direction: column; }
     aside h2 { margin: 0 0 10px; font-size: 22px; line-height: 1.2; }
     aside p { color: #5c6861; font-size: 13px; line-height: 1.5; }
-    .tag { margin-top: 20px; padding: 10px; background: #edf1e9; border-left: 3px solid #78985e; color: #415347; font-size: 12px; line-height: 1.45; }
+    .layer-panel { margin-top: 22px; padding-top: 17px; border-top: 1px solid #d9ddd4; }
+    .layer-title { margin: 0 0 11px; color: #65716b; font: 500 10px monospace; letter-spacing: .12em; }
+    .layer-option { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 8px 10px; margin: 7px 0; border: 1px solid #d9ddd4; border-radius: 4px; background: #fff; color: #27382f; font-size: 13px; cursor: pointer; }
+    .layer-option input { width: 16px; height: 16px; margin: 0; accent-color: #456e52; }
     #status { font: 11px monospace; color: #526157; }
+    .source-notes { margin-top: auto; padding-top: 16px; border-top: 1px solid #d9ddd4; }
+    .source-notes h3 { margin: 0 0 7px; color: #415347; font: 700 12px Arial, sans-serif; }
+    .source-notes p { margin: 0 0 8px; font-size: 11px; line-height: 1.45; }
     #map { min-width: 0; height: 100%; background: #e9ece5; }
-    @media (max-width: 680px) { main { grid-template-columns: 1fr; grid-template-rows: auto minmax(50vh, 1fr); height: auto; min-height: calc(100% - 76px); } aside { padding: 17px; } #map { min-height: 50vh; } .stage { display: none; } }
+    @media (max-width: 760px) { header { height: auto; min-height: 76px; grid-template-columns: 1fr auto; gap: 8px; padding: 11px 15px; } header .instruction { grid-column: 1 / -1; grid-row: 2; justify-self: start; text-align: left; font-size: 12px; } .stage { grid-column: 2; grid-row: 1; font-size: 9px; } main { height: auto; min-height: calc(100% - 76px); grid-template-columns: 1fr; grid-template-rows: auto minmax(50vh, 1fr); } aside { padding: 17px; } .source-notes { margin-top: 20px; } #map { min-height: 50vh; } }
   </style>
 </head>
 <body>
-  <header><div><p>FIELD NOTES · ONTARIO</p><h1>Geology Explorer</h1></div><div class="stage">STAGE 01 · SUDBURY BEDROCK</div></header>
+  <header>
+    <div><p>FIELD NOTES · ONTARIO</p><h1>Geology Explorer</h1></div>
+    <p class="instruction">Click a coloured unit for its mapped attributes and more information</p>
+    <div class="stage">STAGE 01 · SUDBURY BEDROCK</div>
+  </header>
   <main>
     <aside>
       <h2>Bedrock around Sudbury</h2>
-      <p>This first map draws real bedrock geology from Ontario’s GeologyOntario map service. Use the layer control to show or hide geology. Click a coloured unit for its mapped attributes.</p>
+      <p>This map displays real bedrock geology from Ontario’s GeologyOntario map service. Use the layer options below to show or hide map layers.</p>
+      <section class="layer-panel" aria-label="Map layers">
+        <h3 class="layer-title">MAP LAYERS</h3>
+        <label class="layer-option"><input id="streets-toggle" type="checkbox" checked> OpenStreetMap basemap</label>
+        <label class="layer-option"><input id="bedrock-toggle" type="checkbox" checked> Bedrock geology</label>
+      </section>
       <p id="status">Loading map layers…</p>
-      <div class="tag"><strong>Scale note</strong><br>MRD126-REV1 is a regional 1:250,000-scale compilation. Mapped contacts are not intended for property-scale decisions.</div>
-      <p><small>Bedrock source: Ontario Geological Survey / Land Information Ontario, GeologyOntario MapServer layer 57. Basemap: © OpenStreetMap contributors.</small></p>
+      <footer class="source-notes">
+        <h3>Scale note</h3>
+        <p>MRD126-REV1 is a regional 1:250,000-scale compilation. Mapped contacts are not intended for property-scale decisions.</p>
+        <p>Bedrock source: Ontario Geological Survey / Land Information Ontario, GeologyOntario MapServer layer 57. Basemap: © OpenStreetMap contributors.</p>
+      </footer>
     </aside>
     <div id="map" aria-label="Interactive Sudbury bedrock map"></div>
   </main>
@@ -50,7 +70,14 @@
       opacity: 0.78,
       attribution: "Ontario Geological Survey / Land Information Ontario"
     }).addTo(map);
-    L.control.layers({ "OpenStreetMap": streets }, { "Ontario bedrock geology": bedrock }).addTo(map);
+    document.getElementById("streets-toggle").addEventListener("change", event => {
+      if (event.target.checked) streets.addTo(map);
+      else map.removeLayer(streets);
+    });
+    document.getElementById("bedrock-toggle").addEventListener("change", event => {
+      if (event.target.checked) bedrock.addTo(map);
+      else map.removeLayer(bedrock);
+    });
 
     bedrock.on("loading", () => statusText.textContent = "Loading Ontario bedrock layer…");
     bedrock.on("load", () => statusText.textContent = "Bedrock layer loaded. Click a coloured area for its attributes.");
