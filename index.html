@@ -80,7 +80,7 @@
     });
 
     bedrock.on("loading", () => statusText.textContent = "Loading Ontario bedrock layer…");
-    bedrock.on("load", () => statusText.textContent = "Bedrock layer loaded. Click a coloured area for its attributes.");
+    bedrock.on("load", () => statusText.textContent = "");
     bedrock.on("error", () => statusText.textContent = "The basemap loaded, but the Ontario geology service did not respond.");
 
     map.on("click", event => {
