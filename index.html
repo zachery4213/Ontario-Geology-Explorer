@@ -8,411 +8,417 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/esri-leaflet@3.0.19/dist/esri-leaflet.js"></script>
   <style>
-    * { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; font-family: Arial, sans-serif; color: #1c2b24; }
-    header { height: 76px; padding: 12px 22px; background: #17251f; color: #f6f4eb; display: grid; grid-template-columns: minmax(190px, 1fr) minmax(320px, 2fr) minmax(190px, 1fr); gap: 18px; align-items: center; }
-    header p { margin: 0 0 4px; color: #a8b7a7; font: 11px monospace; letter-spacing: .14em; }
-    h1 { margin: 0; font-size: 21px; }
-    header .instruction { margin: 0; justify-self: center; text-align: center; color: #f6f4eb; font: 600 14px Arial, sans-serif; letter-spacing: 0; }
-    .stage { justify-self: end; color: #d4dece; font: 11px monospace; letter-spacing: .1em; }
-    main { height: calc(100% - 76px); display: grid; grid-template-columns: 330px 1fr; }
-    aside { min-height: 0; overflow: auto; padding: 20px; background: #fbfbf7; border-right: 1px solid #d9ddd4; display: flex; flex-direction: column; }
-    aside h2 { margin: 0 0 8px; font-size: 21px; line-height: 1.2; }
-    aside p { color: #5c6861; font-size: 12px; line-height: 1.45; }
-    .section { margin-top: 13px; padding-top: 12px; border-top: 1px solid #d9ddd4; }
-    .layer-title { margin: 0 0 8px; color: #65716b; font: 500 10px monospace; letter-spacing: .12em; }
-    .layer-option { display: flex; align-items: center; gap: 9px; min-height: 34px; padding: 6px 8px; margin: 5px 0; border: 1px solid #d9ddd4; border-radius: 4px; background: #fff; color: #27382f; font-size: 12px; cursor: pointer; }
-    .layer-option input { width: 15px; height: 15px; margin: 0; accent-color: #456e52; }
-    button { border: 1px solid #44674e; border-radius: 4px; background: #44674e; color: white; padding: 8px 10px; font-weight: 600; cursor: pointer; }
-    button.secondary { background: #fff; color: #31543d; }
-    #status { font: 10px monospace; color: #526157; }
-    #map { min-width: 0; height: 100%; background: #e9ece5; }
-    .source-notes { margin-top: auto; padding-top: 12px; border-top: 1px solid #d9ddd4; }
-    .source-notes h3 { margin: 0 0 5px; color: #415347; font-size: 12px; }
-    .source-notes p { margin: 0 0 6px; font-size: 10px; line-height: 1.4; }
-    .controls { display: flex; gap: 7px; flex-wrap: wrap; }
-    .profile { display: none; margin-top: 8px; background: #fff; border: 1px solid #d9ddd4; border-radius: 4px; padding: 8px; }
-    .profile canvas { width: 100%; height: 100px; }
-    .profile p { margin: 4px 0; font-size: 11px; }
-    .legend { font-size: 10px; color: #5c6861; }
-    a { color: #345e48; }
-    @media (max-width: 760px) {
-      header { height: auto; min-height: 76px; grid-template-columns: 1fr auto; gap: 8px; padding: 11px 15px; }
-      header .instruction { grid-column: 1 / -1; grid-row: 2; justify-self: start; text-align: left; font-size: 12px; }
-      .stage { grid-column: 2; grid-row: 1; font-size: 9px; }
-      main { height: auto; min-height: calc(100% - 76px); grid-template-columns: 1fr; grid-template-rows: auto minmax(55vh, 1fr); }
-      aside { padding: 15px; }
-      .source-notes { margin-top: 18px; }
-      #map { min-height: 55vh; }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Arial,sans-serif;color:#1c2b24}
+    header{height:76px;padding:12px 22px;background:#17251f;color:#f6f4eb;display:grid;grid-template-columns:minmax(190px,1fr) minmax(320px,2fr) minmax(190px,1fr);gap:18px;align-items:center}
+    header p{margin:0 0 4px;color:#a8b7a7;font:11px monospace;letter-spacing:.14em}
+    h1{margin:0;font-size:21px}
+    header .instruction{margin:0;justify-self:center;text-align:center;color:#f6f4eb;font:600 14px Arial,sans-serif;letter-spacing:0}
+    .stage{justify-self:end;color:#d4dece;font:11px monospace;letter-spacing:.1em}
+    main{height:calc(100% - 76px);display:grid;grid-template-columns:330px 1fr}
+    aside{min-height:0;overflow:auto;padding:20px;background:#fbfbf7;border-right:1px solid #d9ddd4;display:flex;flex-direction:column}
+    aside h2{margin:0 0 8px;font-size:21px;line-height:1.2}
+    aside p{color:#5c6861;font-size:12px;line-height:1.45}
+    .section{margin-top:13px;padding-top:12px;border-top:1px solid #d9ddd4}
+    .layer-title{margin:0 0 8px;color:#65716b;font:500 10px monospace;letter-spacing:.12em}
+    .layer-option{display:flex;align-items:center;gap:9px;min-height:34px;padding:6px 8px;margin:5px 0;border:1px solid #d9ddd4;border-radius:4px;background:#fff;color:#27382f;font-size:12px;cursor:pointer}
+    .layer-option input{width:15px;height:15px;margin:0;accent-color:#456e52}
+    button{border:1px solid #44674e;border-radius:4px;background:#44674e;color:white;padding:8px 10px;font-weight:600;cursor:pointer}
+    button.secondary{background:#fff;color:#31543d}
+    #status{font:10px monospace;color:#526157}
+    #map{min-width:0;height:100%;background:#e9ece5}
+    .source-notes{margin-top:auto;padding-top:12px;border-top:1px solid #d9ddd4}
+    .source-notes summary{cursor:pointer;color:#415347;font-size:12px;font-weight:bold;list-style:none}
+    .source-notes summary::-webkit-details-marker{display:none}
+    .source-notes summary::after{content:"+";float:right}
+    .source-notes[open] summary::after{content:"−"}
+    .source-content{padding-top:8px}
+    .source-notes p{margin:0 0 6px;font-size:10px;line-height:1.4}
+    .controls{display:flex;gap:7px;flex-wrap:wrap}
+    .profile{display:none;margin-top:8px;background:#fff;border:1px solid #d9ddd4;border-radius:4px;padding:8px}
+    .profile canvas{width:100%;height:100px}
+    .profile p{margin:4px 0;font-size:11px}
+    .legend{font-size:10px;color:#5c6861}
+    a{color:#345e48}
+    @media(max-width:760px){
+      header{height:auto;min-height:76px;grid-template-columns:1fr auto;gap:8px;padding:11px 15px}
+      header .instruction{grid-column:1/-1;grid-row:2;justify-self:start;text-align:left;font-size:12px}
+      .stage{grid-column:2;grid-row:1;font-size:9px}
+      main{height:auto;min-height:calc(100% - 76px);grid-template-columns:1fr;grid-template-rows:auto minmax(55vh,1fr)}
+      aside{padding:15px}
+      .source-notes{margin-top:18px}
+      #map{min-height:55vh}
     }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <p>FIELD NOTES · ONTARIO</p>
-      <h1>Geology Explorer</h1>
+<header>
+  <div>
+    <p>ONTARIO</p>
+    <h1>Geology Explorer</h1>
+  </div>
+  <p class="instruction">Click on the map or coloured unit for its mapped attributes and more information</p>
+  <div class="stage">STAGE 01 · BEDROCK + TERRAIN</div>
+</header>
+
+<main>
+  <aside>
+    <h2>Ontario Geology</h2>
+    <p>This map displays real bedrock geology from Ontario’s GeologyOntario map service and elevation from Ontario GeoHub. Toggle the Ontario elevation surface, bedrock geology, or draw a traverse to sample mapped units and terrain.</p>
+
+    <div class="section">
+      <h3 class="layer-title">MAP LAYERS</h3>
+      <label class="layer-option"><input id="streets-toggle" type="checkbox" checked> Esri topographic basemap</label>
+      <label class="layer-option"><input id="bedrock-toggle" type="checkbox" checked> Bedrock geology · MRD126-REV1</label>
+      <label class="layer-option"><input id="elevation-toggle" type="checkbox"> Ontario elevation service</label>
     </div>
-    <p class="instruction">Click a coloured unit for its mapped attributes and more information</p>
-    <div class="stage">STAGE 01 · SUDBURY BEDROCK + TERRAIN</div>
-  </header>
 
-  <main>
-    <aside>
-      <h2>Bedrock around Sudbury</h2>
-      <p>This map displays real bedrock geology from Ontario’s GeologyOntario map service. Toggle the Ontario elevation surface or draw a traverse to sample mapped bedrock units and terrain.</p>
-
-      <div class="section">
-        <h3 class="layer-title">MAP LAYERS</h3>
-        <label class="layer-option"><input id="streets-toggle" type="checkbox" checked> Esri topographic basemap</label>
-        <label class="layer-option"><input id="bedrock-toggle" type="checkbox" checked> Bedrock geology · MRD126-REV1</label>
-        <label class="layer-option"><input id="elevation-toggle" type="checkbox"> Ontario elevation service</label>
+    <div class="section">
+      <h3 class="layer-title">DRAW A GEOLOGY + TERRAIN TRAVERSE</h3>
+      <div class="controls">
+        <button id="draw-button">Draw line</button>
+        <button class="secondary" id="clear-button">Clear</button>
       </div>
-
-      <div class="section">
-        <h3 class="layer-title">DRAW A GEOLOGY + TERRAIN TRAVERSE</h3>
-        <div class="controls">
-          <button id="draw-button">Draw line</button>
-          <button class="secondary" id="clear-button">Clear</button>
-        </div>
-        <p>Click Draw line, add at least two points on the map, then click Finish line. The profile samples elevation and mapped bedrock along your line.</p>
-        <div id="status">Loading map layers…</div>
-        <div class="profile" id="profile">
-          <canvas id="chart" width="420" height="120"></canvas>
-          <p id="profile-summary"></p>
-          <div id="unit-list" class="legend"></div>
-        </div>
+      <p>Click Draw line, add at least two points on the map, then click Finish line. The profile samples elevation and mapped bedrock along your line.</p>
+      <div id="status">Loading map layers…</div>
+      <div class="profile" id="profile">
+        <canvas id="chart" width="420" height="120"></canvas>
+        <p id="profile-summary"></p>
+        <div id="unit-list" class="legend"></div>
       </div>
+    </div>
 
-      <footer class="source-notes">
-        <h3>Sources &amp; limits</h3>
+    <details class="source-notes">
+      <summary>Sources &amp; limits</summary>
+      <div class="source-content">
         <p><b>Bedrock:</b> Ontario Geological Survey / Land Information Ontario, GeologyOntario MapServer layer 57; regional 1:250,000 compilation. Contacts are not intended for property-scale decisions.</p>
-        <p><b>Elevation:</b> Ontario GeoHub Provincial Digital Elevation Model service. Elevation availability and resolution vary by location and source data.</p>
+        <p><b>Elevation:</b> Ontario GeoHub Provincial Digital Elevation Model service. Elevation availability/resolution varies by location and source data.</p>
         <p><b>Basemap:</b> Esri World Topographic Map; source credits are shown on the map. A traverse is a sampled map view, not a measured subsurface section.</p>
         <p><a href="https://ontariogeohub-lio.opendata.arcgis.com/datasets/mnrf::provincial-digital-elevation-model-pdem" target="_blank" rel="noopener">Ontario PDEM metadata</a></p>
-      </footer>
-    </aside>
+      </div>
+    </details>
+  </aside>
 
-    <div id="map" aria-label="Interactive Sudbury geology map"></div>
-  </main>
+  <div id="map" aria-label="Interactive Sudbury geology map"></div>
+</main>
 
-  <script>
-    const bedrockUrl = "https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/GeologyOntario/GeologyOntario_Map/MapServer";
-    const demUrl = "https://ws.geoservices.lrc.gov.on.ca/arcgis5/rest/services/Elevation/Ontario_Provincial_DEM/ImageServer";
-    const statusText = document.getElementById("status");
+<script>
+const bedrockUrl = "https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/GeologyOntario/GeologyOntario_Map/MapServer";
+const demUrl = "https://ws.geoservices.lrc.gov.on.ca/arcgis5/rest/services/Elevation/Ontario_Provincial_DEM/ImageServer";
+const statusText = document.getElementById("status");
 
-    const map = L.map("map").setView([46.49, -80.99], 7);
+const map = L.map("map").setView([46.49, -80.99], 7);
 
-    const streets = L.tileLayer(
-      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
-      {
-        maxZoom: 19,
-        attribution: "Tiles © Esri — Sources: Esri, HERE, Garmin, Intermap, increment P Corp., GEBCO, USGS, FAO, NPS, NRCan, GeoBase, IGN, Kadaster NL, Ordnance Survey, Esri Japan, METI, OpenStreetMap contributors, and the GIS User Community"
-      }
-    ).addTo(map);
+const streets = L.tileLayer(
+  "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+  {
+    maxZoom: 19,
+    attribution: "Tiles © Esri — Sources: Esri, HERE, Garmin, Intermap, increment P Corp., GEBCO, USGS, FAO, NPS, NRCan, GeoBase, IGN, Kadaster NL, Ordnance Survey, Esri Japan, METI, OpenStreetMap contributors, and the GIS User Community"
+  }
+).addTo(map);
 
-    const bedrock = L.esri.dynamicMapLayer({
-      url: bedrockUrl,
-      layers: [57],
-      opacity: 0.78,
-      attribution: "Ontario Geological Survey / Land Information Ontario"
-    }).addTo(map);
+const bedrock = L.esri.dynamicMapLayer({
+  url: bedrockUrl,
+  layers: [57],
+  opacity: 0.78,
+  attribution: "Ontario Geological Survey / Land Information Ontario"
+}).addTo(map);
 
-    const elevation = L.esri.imageMapLayer({
-      url: demUrl,
-      opacity: 0.46,
-      attribution: "Ontario GeoHub · Provincial Digital Elevation Model"
-    });
+const elevation = L.esri.imageMapLayer({
+  url: demUrl,
+  opacity: 0.46,
+  attribution: "Ontario GeoHub · Provincial Digital Elevation Model"
+});
 
-    document.getElementById("streets-toggle").onchange = event =>
-      event.target.checked ? streets.addTo(map) : map.removeLayer(streets);
+document.getElementById("streets-toggle").onchange = event =>
+  event.target.checked ? streets.addTo(map) : map.removeLayer(streets);
 
-    document.getElementById("bedrock-toggle").onchange = event =>
-      event.target.checked ? bedrock.addTo(map) : map.removeLayer(bedrock);
+document.getElementById("bedrock-toggle").onchange = event =>
+  event.target.checked ? bedrock.addTo(map) : map.removeLayer(bedrock);
 
-    document.getElementById("elevation-toggle").onchange = event =>
-      event.target.checked ? elevation.addTo(map) : map.removeLayer(elevation);
+document.getElementById("elevation-toggle").onchange = event =>
+  event.target.checked ? elevation.addTo(map) : map.removeLayer(elevation);
 
-    bedrock.on("loading", () => statusText.textContent = "Loading Ontario bedrock layer…");
-    bedrock.on("load", () => statusText.textContent = "Bedrock layer loaded. Click a coloured area for its mapped attributes.");
-    bedrock.on("error", () => statusText.textContent = "The basemap loaded, but the bedrock service did not respond.");
+bedrock.on("loading", () => statusText.textContent = "Loading Ontario bedrock layer…");
+bedrock.on("load", () => statusText.textContent = "Bedrock layer loaded. Click a coloured area for its mapped attributes.");
+bedrock.on("error", () => statusText.textContent = "The basemap loaded, but the bedrock service did not respond.");
 
-    elevation.on("load", () => statusText.textContent = "Ontario elevation layer loaded.");
-    elevation.on("error", () => statusText.textContent = "Elevation service did not respond; bedrock remains available.");
+elevation.on("load", () => statusText.textContent = "Ontario elevation layer loaded.");
+elevation.on("error", () => statusText.textContent = "Elevation service did not respond; bedrock remains available.");
 
-    let drawing = false;
-    let vertices = [];
-    let guide = null;
-    let traverse = null;
-    const drawButton = document.getElementById("draw-button");
+let drawing = false;
+let vertices = [];
+let guide = null;
+let traverse = null;
+const drawButton = document.getElementById("draw-button");
 
-    map.on("click", event => {
-      if (drawing) return;
+map.on("click", event => {
+  if (drawing) return;
 
-      L.esri.identifyFeatures({ url: bedrockUrl })
-        .on(map)
-        .at(event.latlng)
-        .layers("all:57")
-        .tolerance(5)
-        .run((error, result) => {
-          if (error) {
-            statusText.textContent = "Map is visible; bedrock feature details could not be retrieved.";
-            return;
-          }
-
-          const feature = result.features && result.features[0];
-          if (!feature) return;
-
-          const properties = feature.properties;
-          const rows = [
-            ["Rock type", properties.ROCKTYPE_P],
-            ["Age", properties.ERA_P || properties.PERIOD_P],
-            ["Stratigraphy", properties.STRAT_P],
-            ["Source", "OGS / Land Information Ontario, layer 57"]
-          ].filter(row => row[1]);
-
-          const box = document.createElement("div");
-          const title = document.createElement("strong");
-          title.textContent = properties.UNITNAME_P || "Mapped bedrock unit";
-          box.append(title);
-
-          rows.forEach(([label, value]) => {
-            const line = document.createElement("p");
-            line.style.margin = "6px 0 0";
-            line.textContent = `${label}: ${value}`;
-            box.append(line);
-          });
-
-          const note = document.createElement("p");
-          note.style.margin = "8px 0 0";
-          note.textContent = "Regional mapped unit; not a site-scale observation.";
-          box.append(note);
-
-          L.popup().setLatLng(event.latlng).setContent(box).openOn(map);
-        });
-    });
-
-    drawButton.onclick = () => {
-      drawing = !drawing;
-
-      if (drawing) {
-        vertices = [];
-        if (guide) map.removeLayer(guide);
-        map.doubleClickZoom.disable();
-        drawButton.textContent = "Finish line";
-        statusText.textContent = "Click two or more points on the map, then press Finish line.";
-      } else {
-        map.doubleClickZoom.enable();
-        finishTraverse();
-      }
-    };
-
-    map.on("click", event => {
-      if (!drawing) return;
-
-      vertices.push(event.latlng);
-
-      if (guide) map.removeLayer(guide);
-      guide = L.polyline(vertices, {
-        color: "#17251f",
-        weight: 3,
-        dashArray: "6 5"
-      }).addTo(map);
-    });
-
-    map.on("dblclick", event => {
-      if (!drawing) return;
-
-      L.DomEvent.stop(event);
-      drawing = false;
-      map.doubleClickZoom.enable();
-      finishTraverse();
-    });
-
-    document.getElementById("clear-button").onclick = () => {
-      drawing = false;
-      map.doubleClickZoom.enable();
-      vertices = [];
-
-      if (guide) map.removeLayer(guide);
-      if (traverse) map.removeLayer(traverse);
-
-      document.getElementById("profile").style.display = "none";
-      drawButton.textContent = "Draw line";
-      statusText.textContent = "Traverse cleared.";
-    };
-
-    drawButton.addEventListener("dblclick", event => event.stopPropagation());
-
-    async function finishTraverse() {
-      drawing = false;
-      map.doubleClickZoom.enable();
-      drawButton.textContent = "Draw line";
-
-      if (vertices.length < 2) {
-        statusText.textContent = "Add at least two points to create a traverse.";
+  L.esri.identifyFeatures({ url: bedrockUrl })
+    .on(map)
+    .at(event.latlng)
+    .layers("all:57")
+    .tolerance(5)
+    .run((error, result) => {
+      if (error) {
+        statusText.textContent = "Map is visible; bedrock feature details could not be retrieved.";
         return;
       }
 
-      if (guide) map.removeLayer(guide);
-      traverse = L.polyline(vertices, { color: "#d94832", weight: 4 }).addTo(map);
+      const feature = result.features && result.features[0];
+      if (!feature) return;
 
-      const samples = sampleLine(vertices, 12);
-      const rows = [];
-      statusText.textContent = "Sampling elevation and bedrock along the line…";
+      const properties = feature.properties;
+      const rows = [
+        ["Rock type", properties.ROCKTYPE_P],
+        ["Age", properties.ERA_P || properties.PERIOD_P],
+        ["Stratigraphy", properties.STRAT_P],
+        ["Source", "OGS / Land Information Ontario, layer 57"]
+      ].filter(row => row[1]);
 
-      try {
-        for (let i = 0; i < samples.length; i++) {
-          const sample = samples[i];
-          statusText.textContent = `Sampling point ${i + 1} of ${samples.length}…`;
+      const box = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = properties.UNITNAME_P || "Mapped bedrock unit";
+      box.append(title);
 
-          rows.push({
-            distance: sample.distance,
-            elevation: await elevationAt(sample.point),
-            rock: await bedrockAt(sample.point)
-          });
-        }
+      rows.forEach(([label, value]) => {
+        const line = document.createElement("p");
+        line.style.margin = "6px 0 0";
+        line.textContent = `${label}: ${value}`;
+        box.append(line);
+      });
 
-        drawProfile(rows);
-        statusText.textContent = "Traverse sampled. Missing values mean the service returned no result at that point.";
-      } catch (error) {
-        statusText.textContent = "Traverse is drawn, but a geology or elevation request failed. Try a shorter line.";
-        console.error(error);
-      }
-    }
+      const note = document.createElement("p");
+      note.style.margin = "8px 0 0";
+      note.textContent = "Regional mapped unit; not a site-scale observation.";
+      box.append(note);
 
-    function sampleLine(points, maxSamples) {
-      const segmentLengths = [];
-      let totalLength = 0;
+      L.popup().setLatLng(event.latlng).setContent(box).openOn(map);
+    });
+});
 
-      for (let i = 1; i < points.length; i++) {
-        const length = map.distance(points[i - 1], points[i]);
-        segmentLengths.push(length);
-        totalLength += length;
-      }
+drawButton.onclick = () => {
+  drawing = !drawing;
 
-      const sampleCount = Math.min(maxSamples, Math.max(2, Math.ceil(totalLength / 5000) + 1));
-      const samples = [];
+  if (drawing) {
+    vertices = [];
+    if (guide) map.removeLayer(guide);
+    map.doubleClickZoom.disable();
+    drawButton.textContent = "Finish line";
+    statusText.textContent = "Click two or more points on the map, then press Finish line.";
+  } else {
+    map.doubleClickZoom.enable();
+    finishTraverse();
+  }
+};
 
-      for (let j = 0; j < sampleCount; j++) {
-        const targetDistance = totalLength * j / (sampleCount - 1);
-        let distanceSoFar = 0;
-        let point = points[0];
+map.on("click", event => {
+  if (!drawing) return;
 
-        for (let i = 1; i < points.length; i++) {
-          const segmentLength = segmentLengths[i - 1];
+  vertices.push(event.latlng);
 
-          if (targetDistance <= distanceSoFar + segmentLength || i === points.length - 1) {
-            const fraction = segmentLength ? (targetDistance - distanceSoFar) / segmentLength : 0;
+  if (guide) map.removeLayer(guide);
+  guide = L.polyline(vertices, {
+    color: "#17251f",
+    weight: 3,
+    dashArray: "6 5"
+  }).addTo(map);
+});
 
-            point = L.latLng(
-              points[i - 1].lat + (points[i].lat - points[i - 1].lat) * fraction,
-              points[i - 1].lng + (points[i].lng - points[i - 1].lng) * fraction
-            );
-            break;
-          }
+map.on("dblclick", event => {
+  if (!drawing) return;
 
-          distanceSoFar += segmentLength;
-        }
+  L.DomEvent.stop(event);
+  drawing = false;
+  map.doubleClickZoom.enable();
+  finishTraverse();
+});
 
-        samples.push({ distance: targetDistance / 1000, point });
-      }
+document.getElementById("clear-button").onclick = () => {
+  drawing = false;
+  map.doubleClickZoom.enable();
+  vertices = [];
 
-      return samples;
-    }
+  if (guide) map.removeLayer(guide);
+  if (traverse) map.removeLayer(traverse);
 
-    function elevationAt(point) {
-      return new Promise(resolve => {
-        L.esri.identifyImage({ url: demUrl })
-          .at(point)
-          .run((error, result) => {
-            if (error) {
-              resolve(null);
-              return;
-            }
+  document.getElementById("profile").style.display = "none";
+  drawButton.textContent = "Draw line";
+  statusText.textContent = "Traverse cleared.";
+};
 
-            const value = result?.pixel?.properties?.value;
-            resolve(value == null || !Number.isFinite(Number(value)) ? null : Number(value));
-          });
+drawButton.addEventListener("dblclick", event => event.stopPropagation());
+
+async function finishTraverse() {
+  drawing = false;
+  map.doubleClickZoom.enable();
+  drawButton.textContent = "Draw line";
+
+  if (vertices.length < 2) {
+    statusText.textContent = "Add at least two points to create a traverse.";
+    return;
+  }
+
+  if (guide) map.removeLayer(guide);
+  traverse = L.polyline(vertices, { color: "#d94832", weight: 4 }).addTo(map);
+
+  const samples = sampleLine(vertices, 12);
+  const rows = [];
+  statusText.textContent = "Sampling elevation and bedrock along the line…";
+
+  try {
+    for (let i = 0; i < samples.length; i++) {
+      const sample = samples[i];
+      statusText.textContent = `Sampling point ${i + 1} of ${samples.length}…`;
+
+      rows.push({
+        distance: sample.distance,
+        elevation: await elevationAt(sample.point),
+        rock: await bedrockAt(sample.point)
       });
     }
 
-    async function bedrockAt(point) {
-      try {
-        const parameters = new URLSearchParams({
-          f: "json",
-          geometry: JSON.stringify({
-            x: point.lng,
-            y: point.lat,
-            spatialReference: { wkid: 4326 }
-          }),
-          geometryType: "esriGeometryPoint",
-          sr: "4326",
-          layers: "all:57",
-          tolerance: "3",
-          mapExtent: "-84,40,-74,48",
-          imageDisplay: "1000,700,96",
-          returnGeometry: "false"
-        });
+    drawProfile(rows);
+    statusText.textContent = "Traverse sampled. Missing values mean the service returned no result at that point.";
+  } catch (error) {
+    statusText.textContent = "Traverse is drawn, but a geology or elevation request failed. Try a shorter line.";
+    console.error(error);
+  }
+}
 
-        const response = await fetch(`${bedrockUrl}/identify?${parameters}`);
-        const result = await response.json();
-        return result.results?.[0]?.attributes || null;
-      } catch {
-        return null;
+function sampleLine(points, maxSamples) {
+  const segmentLengths = [];
+  let totalLength = 0;
+
+  for (let i = 1; i < points.length; i++) {
+    const length = map.distance(points[i - 1], points[i]);
+    segmentLengths.push(length);
+    totalLength += length;
+  }
+
+  const sampleCount = Math.min(maxSamples, Math.max(2, Math.ceil(totalLength / 5000) + 1));
+  const samples = [];
+
+  for (let j = 0; j < sampleCount; j++) {
+    const targetDistance = totalLength * j / (sampleCount - 1);
+    let distanceSoFar = 0;
+    let point = points[0];
+
+    for (let i = 1; i < points.length; i++) {
+      const segmentLength = segmentLengths[i - 1];
+
+      if (targetDistance <= distanceSoFar + segmentLength || i === points.length - 1) {
+        const fraction = segmentLength ? (targetDistance - distanceSoFar) / segmentLength : 0;
+
+        point = L.latLng(
+          points[i - 1].lat + (points[i].lat - points[i - 1].lat) * fraction,
+          points[i - 1].lng + (points[i].lng - points[i - 1].lng) * fraction
+        );
+        break;
       }
+
+      distanceSoFar += segmentLength;
     }
 
-    function drawProfile(rows) {
-      const profile = document.getElementById("profile");
-      profile.style.display = "block";
+    samples.push({ distance: targetDistance / 1000, point });
+  }
 
-      const canvas = document.getElementById("chart");
-      const context = canvas.getContext("2d");
-      const valid = rows.filter(row => row.elevation !== null);
+  return samples;
+}
 
-      context.clearRect(0, 0, canvas.width, canvas.height);
-      context.fillStyle = "#536158";
-      context.font = "11px Arial";
+function elevationAt(point) {
+  return new Promise(resolve => {
+    L.esri.identifyImage({ url: demUrl })
+      .at(point)
+      .run((error, result) => {
+        if (error) {
+          resolve(null);
+          return;
+        }
 
-      if (valid.length < 2) {
-        context.fillText("Elevation values unavailable from the service for this line.", 8, 50);
-        document.getElementById("profile-summary").textContent =
-          `Line length: ${rows.at(-1).distance.toFixed(1)} km. Bedrock samples are listed below.`;
-      } else {
-        const values = valid.map(row => row.elevation);
-        const minimum = Math.min(...values);
-        const maximum = Math.max(...values);
-        const range = maximum - minimum || 1;
-
-        context.strokeStyle = "#477a55";
-        context.lineWidth = 2;
-        context.beginPath();
-
-        valid.forEach((row, index) => {
-          const x = 12 + (canvas.width - 24) * index / (valid.length - 1);
-          const y = canvas.height - 18 - (canvas.height - 35) * (row.elevation - minimum) / range;
-          index ? context.lineTo(x, y) : context.moveTo(x, y);
-        });
-
-        context.stroke();
-        context.fillStyle = "#536158";
-        context.fillText(`${Math.round(minimum)}–${Math.round(maximum)} m`, 8, 13);
-
-        document.getElementById("profile-summary").textContent =
-          `Approx. elevation profile · ${rows.at(-1).distance.toFixed(1)} km line · ${valid.length}/${rows.length} samples returned.`;
-      }
-
-      const units = [];
-
-      rows.forEach(row => {
-        const name = row.rock?.UNITNAME_P || row.rock?.ROCKTYPE_P;
-        if (name && !units.includes(name)) units.push(name);
+        const value = result?.pixel?.properties?.value;
+        resolve(value == null || !Number.isFinite(Number(value)) ? null : Number(value));
       });
+  });
+}
 
-      document.getElementById("unit-list").textContent =
-        `Mapped bedrock samples: ${units.length ? units.join(" → ") : "no feature returned at sample points"}`;
-    }
-  </script>
+async function bedrockAt(point) {
+  try {
+    const parameters = new URLSearchParams({
+      f: "json",
+      geometry: JSON.stringify({
+        x: point.lng,
+        y: point.lat,
+        spatialReference: { wkid: 4326 }
+      }),
+      geometryType: "esriGeometryPoint",
+      sr: "4326",
+      layers: "all:57",
+      tolerance: "3",
+      mapExtent: "-84,40,-74,48",
+      imageDisplay: "1000,700,96",
+      returnGeometry: "false"
+    });
+
+    const response = await fetch(`${bedrockUrl}/identify?${parameters}`);
+    const result = await response.json();
+    return result.results?.[0]?.attributes || null;
+  } catch {
+    return null;
+  }
+}
+
+function drawProfile(rows) {
+  const profile = document.getElementById("profile");
+  profile.style.display = "block";
+
+  const canvas = document.getElementById("chart");
+  const context = canvas.getContext("2d");
+  const valid = rows.filter(row => row.elevation !== null);
+
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = "#536158";
+  context.font = "11px Arial";
+
+  if (valid.length < 2) {
+    context.fillText("Elevation values unavailable from the service for this line.", 8, 50);
+    document.getElementById("profile-summary").textContent =
+      `Line length: ${rows.at(-1).distance.toFixed(1)} km. Bedrock samples are listed below.`;
+  } else {
+    const values = valid.map(row => row.elevation);
+    const minimum = Math.min(...values);
+    const maximum = Math.max(...values);
+    const range = maximum - minimum || 1;
+
+    context.strokeStyle = "#477a55";
+    context.lineWidth = 2;
+    context.beginPath();
+
+    valid.forEach((row, index) => {
+      const x = 12 + (canvas.width - 24) * index / (valid.length - 1);
+      const y = canvas.height - 18 - (canvas.height - 35) * (row.elevation - minimum) / range;
+      index ? context.lineTo(x, y) : context.moveTo(x, y);
+    });
+
+    context.stroke();
+    context.fillStyle = "#536158";
+    context.fillText(`${Math.round(minimum)}–${Math.round(maximum)} m`, 8, 13);
+
+    document.getElementById("profile-summary").textContent =
+      `Approx. elevation profile · ${rows.at(-1).distance.toFixed(1)} km line · ${valid.length}/${rows.length} samples returned.`;
+  }
+
+  const units = [];
+
+  rows.forEach(row => {
+    const name = row.rock?.UNITNAME_P || row.rock?.ROCKTYPE_P;
+    if (name && !units.includes(name)) units.push(name);
+  });
+
+  document.getElementById("unit-list").textContent =
+    `Mapped bedrock samples: ${units.length ? units.join(" → ") : "no feature returned at sample points"}`;
+}
+</script>
 </body>
 </html>
