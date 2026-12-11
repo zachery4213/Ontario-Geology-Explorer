@@ -13,12 +13,12 @@
 <body>
 <header><div><p>ONTARIO</p><h1>Geology Explorer</h1></div><p class="instruction">Click on the map or coloured unit for its mapped attributes and more information</p><div class="stage">STAGE 01 · BEDROCK + TERRAIN</div></header>
 <main><aside>
-  <h2>Bedrock around Sudbury</h2><p>This map displays real bedrock geology from Ontario’s GeologyOntario map service and elevation from Ontario GeoHub. Toggle the Ontario elevation surface, bedrock geology, or draw a traverse to sample mapped units and terrain.</p>
+  <h2>Ontario Geology</h2><p>This map displays real bedrock geology from Ontario’s GeologyOntario map service and elevation from Ontario GeoHub. Toggle the Ontario elevation surface, bedrock geology, or draw a traverse to sample mapped units and terrain.</p>
   <div class="section"><h3 class="layer-title">MAP LAYERS</h3>
     <label class="layer-option"><input id="streets-toggle" type="checkbox" checked> Esri topographic basemap</label>
     <label class="layer-option"><input id="bedrock-toggle" type="checkbox" checked> Bedrock geology · MRD126-REV1</label>
     <label class="layer-option"><input id="elevation-toggle" type="checkbox"> Ontario elevation service</label>
-    <label class="layer-option"><input id="landmarks-toggle" type="checkbox"> Geological landmarks (pins)</label>
+    <label class="layer-option"><input id="landmarks-toggle" type="checkbox"> Geological landmarks</label>
   </div>
   <div class="section"><h3 class="layer-title">DRAW A GEOLOGY + TERRAIN TRAVERSE</h3><div class="controls"><button id="draw-button">Draw line</button><button class="secondary" id="clear-button">Clear</button></div><p class="small">Click Draw line, add at least two points on the map, then click Finish line. The profile samples elevation and mapped bedrock along your line.</p><div id="status">Loading map layers…</div><div class="profile" id="profile"><canvas id="chart" width="420" height="120"></canvas><p id="profile-summary"></p><div id="unit-list" class="legend"></div></div></div>
   <details class="source-notes">
